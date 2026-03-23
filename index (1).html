@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Maison Tropika — Mobilier de Luxe</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --cream: #F7F3EE;
+      --sand: #E8DDD0;
+      --bark: #8B6F4E;
+      --ebony: #1A1208;
+      --gold: #C9A84C;
+      --leaf: #4A5E3A;
+      --mist: #D4C9B8;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--ebony);
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      cursor: none;
+      overflow-x: hidden;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      position: fixed;
+      width: 10px; height: 10px;
+      background: var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid var(--bark);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: all 0.18s ease;
+      opacity: 0.6;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 28px 60px;
+      mix-blend-mode: normal;
+      transition: background 0.4s ease, padding 0.4s ease;
+    }
+    nav.scrolled {
+      background: rgba(247,243,238,0.95);
+      backdrop-filter: blur(8px);
+      padding: 18px 60px;
+      box-shadow: 0 1px 0 var(--mist);
+    }
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--ebony);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--gold); }
+    .nav-links {
+      display: flex; gap: 40px; list-style: none;
+    }
+    .nav-links a {
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ebony);
+      text-decoration: none;
+      position: relative;
+      padding-bottom: 3px;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0;
+      width: 0; height: 1px;
+      background: var(--gold);
+      transition: width 0.3s ease;
+    }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-cart {
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ebony);
+      text-decoration: none;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .cart-count {
+      width: 18px; height: 18px;
+      background: var(--gold);
+      color: white;
+      border-radius: 50%;
+      font-size: 0.6rem;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 400;
+    }
+
+    /* HERO */
+    .hero {
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+    .hero-left {
+      display: flex; flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 60px 80px;
+      background: var(--cream);
+      position: relative;
+      z-index: 2;
+    }
+    .hero-eyebrow {
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--bark);
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.3s forwards;
+    }
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3.5rem, 5.5vw, 6rem);
+      font-weight: 300;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      color: var(--ebony);
+      margin-bottom: 32px;
+      opacity: 0;
+      animation: fadeUp 0.9s ease 0.5s forwards;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--bark);
+    }
+    .hero-desc {
+      font-size: 0.85rem;
+      line-height: 1.8;
+      color: #6B5D4F;
+      max-width: 360px;
+      margin-bottom: 48px;
+      opacity: 0;
+      animation: fadeUp 0.9s ease 0.7s forwards;
+    }
+    .hero-cta {
+      display: inline-flex; align-items: center; gap: 16px;
+      text-decoration: none;
+      opacity: 0;
+      animation: fadeUp 0.9s ease 0.9s forwards;
+    }
+    .btn-primary {
+      background: var(--ebony);
+      color: var(--cream);
+      padding: 16px 40px;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 300;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      border: none;
+      cursor: none;
+      text-decoration: none;
+      transition: background 0.3s ease, color 0.3s ease;
+      display: inline-block;
+    }
+    .btn-primary:hover {
+      background: var(--gold);
+      color: white;
+    }
+    .btn-ghost {
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--bark);
+      text-decoration: none;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .btn-ghost::after {
+      content: '→';
+      transition: transform 0.3s ease;
+    }
+    .btn-ghost:hover::after { transform: translateX(4px); }
+
+    .hero-right {
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-image-wrap {
+      width: 100%; height: 100%;
+      position: relative;
+      transform: scale(1.05);
+      animation: zoomOut 1.5s ease 0.2s forwards;
+    }
+    .hero-image-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      filter: saturate(0.85) brightness(0.97);
+    }
+    .hero-image-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to right, var(--cream) 0%, transparent 15%);
+    }
+    .hero-tag {
+      position: absolute;
+      bottom: 60px; left: -20px;
+      background: var(--cream);
+      padding: 20px 28px;
+      box-shadow: 0 8px 40px rgba(26,18,8,0.12);
+      opacity: 0;
+      animation: fadeUp 0.8s ease 1.1s forwards;
+    }
+    .hero-tag-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--bark);
+      margin-bottom: 4px;
+    }
+    .hero-tag-value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--ebony);
+    }
+
+    /* MARQUEE */
+    .marquee-section {
+      padding: 20px 0;
+      background: var(--ebony);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .marquee-track {
+      display: inline-block;
+      animation: marquee 22s linear infinite;
+    }
+    .marquee-item {
+      display: inline-block;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--mist);
+      padding: 0 40px;
+    }
+    .marquee-item span { color: var(--gold); margin-right: 40px; }
+
+    /* INTRO TEXT */
+    .intro {
+      padding: 120px 60px;
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 80px;
+      align-items: start;
+    }
+    .intro-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--bark);
+      padding-top: 8px;
+    }
+    .intro-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.6rem, 2.5vw, 2.4rem);
+      font-weight: 300;
+      line-height: 1.5;
+      color: var(--ebony);
+    }
+    .intro-text em { font-style: italic; color: var(--bark); }
+
+    /* COLLECTION */
+    .collection {
+      padding: 0 60px 120px;
+    }
+    .section-header {
+      display: flex; align-items: baseline; justify-content: space-between;
+      margin-bottom: 60px;
+    }
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 3.5vw, 3.2rem);
+      font-weight: 300;
+      color: var(--ebony);
+    }
+    .section-link {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--bark);
+      text-decoration: none;
+      display: flex; align-items: center; gap: 8px;
+      transition: gap 0.3s ease;
+    }
+    .section-link:hover { gap: 14px; }
+    .section-link::after { content: '→'; }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+    .product-card {
+      position: relative;
+      overflow: hidden;
+      cursor: none;
+      background: var(--sand);
+    }
+    .product-card:first-child {
+      grid-row: span 2;
+    }
+    .product-img {
+      width: 100%;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.7s ease, filter 0.5s ease;
+      filter: saturate(0.8);
+    }
+    .product-card:first-child .product-img {
+      aspect-ratio: auto;
+      height: 100%;
+    }
+    .product-card:hover .product-img {
+      transform: scale(1.04);
+      filter: saturate(1);
+    }
+    .product-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(26,18,8,0.65) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      display: flex; flex-direction: column;
+      justify-content: flex-end;
+      padding: 32px;
+    }
+    .product-card:hover .product-overlay { opacity: 1; }
+    .product-info {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 24px 28px;
+      background: var(--cream);
+      transform: translateY(0);
+    }
+    .product-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem;
+      font-weight: 400;
+      color: var(--ebony);
+      margin-bottom: 4px;
+    }
+    .product-price {
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      color: var(--bark);
+    }
+    .product-add {
+      position: absolute;
+      bottom: 24px; right: 28px;
+      background: var(--gold);
+      color: white;
+      border: none;
+      width: 40px; height: 40px;
+      font-size: 1.4rem;
+      display: flex; align-items: center; justify-content: center;
+      cursor: none;
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      transform: scale(0.8);
+    }
+    .product-card:hover .product-add {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* PLACEHOLDER images using CSS */
+    .img-placeholder {
+      width: 100%;
+      display: block;
+      background: var(--sand);
+    }
+    .img-ph-1 { background: linear-gradient(135deg, #C4B49A 0%, #8B7355 100%); }
+    .img-ph-2 { background: linear-gradient(135deg, #A8956E 0%, #6B5A3E 100%); }
+    .img-ph-3 { background: linear-gradient(135deg, #D4C4A8 0%, #9E8B6A 100%); }
+    .img-ph-4 { background: linear-gradient(135deg, #B8A88A 0%, #7A6B52 100%); }
+    .img-ph-hero { background: linear-gradient(160deg, #C9B99A 0%, #8B7050 50%, #5A4630 100%); }
+
+    /* FEATURES */
+    .features {
+      background: var(--ebony);
+      padding: 100px 60px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 60px;
+    }
+    .feature-item { border-top: 1px solid rgba(201,168,76,0.3); padding-top: 32px; }
+    .feature-number {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3rem;
+      font-weight: 300;
+      color: var(--gold);
+      opacity: 0.4;
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+    .feature-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      color: var(--cream);
+      margin-bottom: 12px;
+    }
+    .feature-desc {
+      font-size: 0.8rem;
+      line-height: 1.8;
+      color: var(--mist);
+      opacity: 0.7;
+    }
+
+    /* LIFESTYLE */
+    .lifestyle {
+      padding: 120px 60px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .lifestyle-image {
+      position: relative;
+    }
+    .lifestyle-img-main {
+      width: 100%;
+      aspect-ratio: 4/5;
+      background: linear-gradient(160deg, #C4AF90 0%, #7A6347 100%);
+      display: block;
+    }
+    .lifestyle-img-accent {
+      position: absolute;
+      width: 55%;
+      aspect-ratio: 1;
+      background: linear-gradient(135deg, #D4C4A8 0%, #A08B6A 100%);
+      bottom: -40px; right: -40px;
+      border: 8px solid var(--cream);
+    }
+    .lifestyle-content { padding-left: 40px; }
+    .lifestyle-eyebrow {
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--bark);
+      margin-bottom: 20px;
+    }
+    .lifestyle-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 3vw, 2.8rem);
+      font-weight: 300;
+      line-height: 1.2;
+      color: var(--ebony);
+      margin-bottom: 28px;
+    }
+    .lifestyle-title em { font-style: italic; color: var(--bark); }
+    .lifestyle-text {
+      font-size: 0.85rem;
+      line-height: 1.9;
+      color: #6B5D4F;
+      margin-bottom: 40px;
+    }
+
+    /* NEWSLETTER */
+    .newsletter {
+      background: var(--sand);
+      padding: 100px 60px;
+      text-align: center;
+    }
+    .newsletter-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 3.5vw, 3rem);
+      font-weight: 300;
+      color: var(--ebony);
+      margin-bottom: 16px;
+    }
+    .newsletter-sub {
+      font-size: 0.82rem;
+      color: #6B5D4F;
+      margin-bottom: 48px;
+    }
+    .newsletter-form {
+      display: flex;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .newsletter-input {
+      flex: 1;
+      padding: 16px 24px;
+      background: var(--cream);
+      border: 1px solid var(--mist);
+      border-right: none;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.82rem;
+      color: var(--ebony);
+      outline: none;
+    }
+    .newsletter-input::placeholder { color: var(--mist); }
+    .newsletter-btn {
+      padding: 16px 32px;
+      background: var(--ebony);
+      color: var(--cream);
+      border: none;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: none;
+      transition: background 0.3s ease;
+    }
+    .newsletter-btn:hover { background: var(--gold); }
+
+    /* FOOTER */
+    footer {
+      background: var(--ebony);
+      padding: 80px 60px 40px;
+      color: var(--mist);
+    }
+    .footer-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 60px;
+      margin-bottom: 60px;
+    }
+    .footer-brand-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: var(--cream);
+      letter-spacing: 0.1em;
+      margin-bottom: 16px;
+    }
+    .footer-brand-name span { color: var(--gold); }
+    .footer-brand-desc {
+      font-size: 0.78rem;
+      line-height: 1.8;
+      opacity: 0.6;
+      max-width: 240px;
+    }
+    .footer-col-title {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 24px;
+    }
+    .footer-links { list-style: none; }
+    .footer-links li { margin-bottom: 12px; }
+    .footer-links a {
+      font-size: 0.8rem;
+      color: var(--mist);
+      opacity: 0.6;
+      text-decoration: none;
+      transition: opacity 0.2s ease;
+    }
+    .footer-links a:hover { opacity: 1; }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      opacity: 0.4;
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes zoomOut {
+      from { transform: scale(1.05); }
+      to { transform: scale(1); }
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <a href="index.html" class="nav-logo">Maison <span>Tropika</span></a>
+    <ul class="nav-links">
+      <li><a href="catalogue.html">Collection</a></li>
+      <li><a href="#">Univers</a></li>
+      <li><a href="#">Savoir-faire</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+    <a href="panier.html" class="nav-cart">
+      Panier
+      <span class="cart-count" id="cartCount">0</span>
+    </a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-left">
+      <p class="hero-eyebrow">Collection Printemps 2025</p>
+      <h1 class="hero-title">L'art de vivre<br><em>tropical</em><br>réinventé</h1>
+      <p class="hero-desc">Des meubles d'exception qui marient l'âme des tropiques à l'élégance du mobilier contemporain de luxe.</p>
+      <div class="hero-cta">
+        <a href="catalogue.html" class="btn-primary">Découvrir la collection</a>
+        <a href="#" class="btn-ghost">Notre histoire</a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-image-wrap">
+        <div class="img-placeholder img-ph-hero" style="width:100%;height:100%;"></div>
+        <div class="hero-image-overlay"></div>
+      </div>
+      <div class="hero-tag">
+        <p class="hero-tag-label">Nouveauté</p>
+        <p class="hero-tag-value">Collection Bois Précieux</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-section">
+    <div class="marquee-track">
+      <span class="marquee-item"><span>✦</span> Artisanat d'exception</span>
+      <span class="marquee-item"><span>✦</span> Bois tropicaux certifiés</span>
+      <span class="marquee-item"><span>✦</span> Livraison en blanc</span>
+      <span class="marquee-item"><span>✦</span> Sur-mesure disponible</span>
+      <span class="marquee-item"><span>✦</span> Garantie 10 ans</span>
+      <span class="marquee-item"><span>✦</span> Artisanat d'exception</span>
+      <span class="marquee-item"><span>✦</span> Bois tropicaux certifiés</span>
+      <span class="marquee-item"><span>✦</span> Livraison en blanc</span>
+      <span class="marquee-item"><span>✦</span> Sur-mesure disponible</span>
+      <span class="marquee-item"><span>✦</span> Garantie 10 ans</span>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <section class="intro reveal">
+    <p class="intro-label">Notre philosophie</p>
+    <p class="intro-text">
+      Chez Maison Tropika, chaque pièce raconte l'histoire d'un <em>savoir-faire ancestral</em> rencontrant la modernité. Nous sélectionnons les bois les plus nobles pour créer des meubles qui traversent les générations.
+    </p>
+  </section>
+
+  <!-- COLLECTION -->
+  <section class="collection">
+    <div class="section-header reveal">
+      <h2 class="section-title">Pièces d'exception</h2>
+      <a href="catalogue.html" class="section-link">Voir tout</a>
+    </div>
+    <div class="products-grid reveal">
+
+      <div class="product-card">
+        <div class="img-placeholder img-ph-1" style="height:100%;min-height:600px;"></div>
+        <div class="product-info">
+          <p class="product-name">Canapé Archipel</p>
+          <p class="product-price">À partir de 4 200 €</p>
+        </div>
+        <button class="product-add" onclick="addToCart('Canapé Archipel', 4200)">+</button>
+      </div>
+
+      <div class="product-card">
+        <div class="img-placeholder img-ph-2" style="aspect-ratio:3/4;"></div>
+        <div class="product-info">
+          <p class="product-name">Table Lagon</p>
+          <p class="product-price">1 850 €</p>
+        </div>
+        <button class="product-add" onclick="addToCart('Table Lagon', 1850)">+</button>
+      </div>
+
+      <div class="product-card">
+        <div class="img-placeholder img-ph-3" style="aspect-ratio:3/4;"></div>
+        <div class="product-info">
+          <p class="product-name">Fauteuil Palme</p>
+          <p class="product-price">980 €</p>
+        </div>
+        <button class="product-add" onclick="addToCart('Fauteuil Palme', 980)">+</button>
+      </div>
+
+      <div class="product-card">
+        <div class="img-placeholder img-ph-4" style="aspect-ratio:3/4;"></div>
+        <div class="product-info">
+          <p class="product-name">Bibliothèque Éden</p>
+          <p class="product-price">2 600 €</p>
+        </div>
+        <button class="product-add" onclick="addToCart('Bibliothèque Éden', 2600)">+</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features">
+    <div class="feature-item reveal">
+      <p class="feature-number">01</p>
+      <h3 class="feature-title">Matériaux nobles</h3>
+      <p class="feature-desc">Teck, acajou, bambou massif — nous ne travaillons qu'avec des essences certifiées et sourcées de manière responsable.</p>
+    </div>
+    <div class="feature-item reveal">
+      <p class="feature-number">02</p>
+      <h3 class="feature-title">Artisans d'art</h3>
+      <p class="feature-desc">Chaque pièce est façonnée à la main par nos artisans, héritiers d'un savoir-faire transmis de génération en génération.</p>
+    </div>
+    <div class="feature-item reveal">
+      <p class="feature-number">03</p>
+      <h3 class="feature-title">Sur-mesure</h3>
+      <p class="feature-desc">Toutes nos créations peuvent être adaptées à vos dimensions, essences et finitions selon vos désirs les plus exigeants.</p>
+    </div>
+  </section>
+
+  <!-- LIFESTYLE -->
+  <section class="lifestyle">
+    <div class="lifestyle-image reveal">
+      <div class="lifestyle-img-main"></div>
+      <div class="lifestyle-img-accent"></div>
+    </div>
+    <div class="lifestyle-content reveal">
+      <p class="lifestyle-eyebrow">L'univers Maison Tropika</p>
+      <h2 class="lifestyle-title">Un intérieur qui<br>respire l'<em>authenticité</em></h2>
+      <p class="lifestyle-text">
+        Inspirés par la richesse naturelle des régions tropicales, nos meubles apportent chaleur et caractère à chaque espace de vie. De la terrasse au salon, vivez entouré de beauté durable.
+      </p>
+      <a href="catalogue.html" class="btn-primary">Explorer la collection</a>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <section class="newsletter reveal">
+    <h2 class="newsletter-title">L'art de vivre Tropika</h2>
+    <p class="newsletter-sub">Recevez nos nouvelles collections, conseils déco et offres exclusives.</p>
+    <div class="newsletter-form">
+      <input type="email" class="newsletter-input" placeholder="Votre adresse email" />
+      <button class="newsletter-btn">S'inscrire</button>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-top">
+      <div>
+        <p class="footer-brand-name">Maison <span>Tropika</span></p>
+        <p class="footer-brand-desc">Mobilier de luxe inspiré des tropiques, façonné par des artisans d'exception pour les intérieurs qui ont du caractère.</p>
+      </div>
+      <div>
+        <p class="footer-col-title">Collection</p>
+        <ul class="footer-links">
+          <li><a href="#">Salon</a></li>
+          <li><a href="#">Salle à manger</a></li>
+          <li><a href="#">Chambre</a></li>
+          <li><a href="#">Extérieur</a></li>
+          <li><a href="#">Sur-mesure</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-col-title">Informations</p>
+        <ul class="footer-links">
+          <li><a href="#">Notre histoire</a></li>
+          <li><a href="#">Savoir-faire</a></li>
+          <li><a href="#">Livraison</a></li>
+          <li><a href="#">Retours</a></li>
+          <li><a href="#">FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-col-title">Contact</p>
+        <ul class="footer-links">
+          <li><a href="#">contact@maisontropika.fr</a></li>
+          <li><a href="#">+33 1 00 00 00 00</a></li>
+          <li><a href="#">Instagram</a></li>
+          <li><a href="#">Pinterest</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Maison Tropika. Tous droits réservés.</span>
+      <span>Mentions légales — Confidentialité</span>
+    </div>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+      setTimeout(() => {
+        ring.style.left = e.clientX + 'px';
+        ring.style.top = e.clientY + 'px';
+      }, 60);
+    });
+
+    // Navbar scroll
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // Reveal on scroll
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.12 });
+    reveals.forEach(r => observer.observe(r));
+
+    // Cart
+    let cartItems = [];
+    function addToCart(name, price) {
+      cartItems.push({ name, price });
+      document.getElementById('cartCount').textContent = cartItems.length;
+      localStorage.setItem('cart', JSON.stringify(cartItems));
+    }
+    // Load cart count
+    const saved = localStorage.getItem('cart');
+    if (saved) {
+      cartItems = JSON.parse(saved);
+      document.getElementById('cartCount').textContent = cartItems.length;
+    }
+  </script>
+</body>
+</html>
